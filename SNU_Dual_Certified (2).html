@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SNU Dual Certified Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family:'ServiceNow Sans'; src:local('ServiceNow Sans'); }
+:root {
+  --navy:#032D42; --navy-mid:#06496B; --navy-light:#035D99;
+  --wasabi:#63DF4E; --amber:#FFBC39;
+  --white:#FFFFFF; --off-white:#f4f6f9; --border:#dde3ea; --muted:#5a6e82; --text:#032D42;
+  --csa-c:#035D99; --cad-c:#3C288D; --dual-c:#0F6E56;
+  --font:'ServiceNow Sans','DM Mono',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--off-white);color:var(--text);font-size:14px;min-width:600px}
+
+/* TOPBAR */
+.topbar{background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(3,45,66,.25)}
+.topbar-left{display:flex;align-items:center;gap:20px}
+.snu-logo{height:32px;display:block}
+.divider{width:1px;height:28px;background:rgba(255,255,255,.2)}
+.topbar-title{color:var(--white);font-size:15px;font-weight:600;letter-spacing:.3px}
+.topbar-right{color:rgba(255,255,255,.5);font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,var(--navy-light) 100%);padding:40px 40px 48px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-80px;top:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(99,223,78,.12) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;left:20%;bottom:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,188,57,.07) 0%,transparent 70%);pointer-events:none}
+.hero-label{color:var(--wasabi);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.hero-title{color:var(--white);font-size:28px;font-weight:700;line-height:1.25;margin-bottom:6px}
+.hero-title span{color:var(--wasabi)}
+.hero-sub{color:rgba(255,255,255,.55);font-size:13px;line-height:1.6;max-width:560px;margin-bottom:32px}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:18px 20px;backdrop-filter:blur(4px);transition:background .2s}
+.kpi:hover{background:rgba(255,255,255,.12)}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.kpi-value{font-size:30px;font-weight:700;color:var(--white);line-height:1;margin-bottom:4px;font-family:var(--mono)}
+.kpi-sub{font-size:11px;color:rgba(255,255,255,.4)}
+.kpi.hi .kpi-value{color:var(--wasabi)}
+.kpi.am .kpi-value{color:var(--amber)}
+
+/* BODY */
+.body{padding:32px 40px 64px;max-width:960px;margin:0 auto}
+
+/* SECTION TITLE */
+.section-title{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.dual-card{background:var(--white);border:1px solid var(--border);border-radius:12px;display:grid;grid-template-columns:52px 1fr 160px;gap:18px;align-items:center;margin-bottom:10px;padding:16px 20px;transition:box-shadow .2s,transform .15s}
+.dual-card:hover{box-shadow:0 4px 18px rgba(3,45,66,.1);transform:translateY(-1px)}
+.dual-rank{color:var(--muted);font-size:20px;text-align:center;line-height:1}
+.dual-name{font-weight:700;color:var(--navy);font-size:13px;margin-bottom:10px}
+.dual-bars{display:flex;flex-direction:column;gap:7px}
+.dual-bar-row{display:flex;align-items:center;gap:9px}
+.dual-bar-lbl{width:32px;text-align:right;font-size:10px;font-weight:700;letter-spacing:.5px;flex-shrink:0}
+.bar-bg{flex:1;height:5px;background:#e5eaf0;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1);width:0}
+.fill-csa{background:linear-gradient(90deg,#1a4580,var(--csa-c))}
+.fill-cad{background:linear-gradient(90deg,#5a3aad,var(--cad-c))}
+.fill-dual{background:linear-gradient(90deg,#16a34a,var(--dual-c))}
+.bar-val{font-size:11px;font-family:var(--mono);font-weight:500;min-width:28px;text-align:right;color:var(--muted)}
+.dual-right{text-align:right}
+.dual-conv{color:var(--dual-c);font-size:1.3rem;font-weight:700;font-family:var(--mono)}
+.dual-conv-lbl{color:var(--muted);font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.dual-count{color:var(--dual-c);font-size:12px;font-weight:600;margin-top:5px;font-family:var(--mono)}
+
+/* LEGEND */
+.legend{display:flex;align-items:center;gap:22px;margin-top:20px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+@media(max-width:720px){
+  .topbar,.hero,.body{padding-left:20px;padding-right:20px}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .dual-card{grid-template-columns:40px 1fr;}
+  .dual-right{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <img class="snu-logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDE5IiBoZWlnaHQ9IjExOCIgdmlld0JveD0iMCAwIDQxOSAxMTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNzQuMDc1NSAxNC42Njc1QzcwLjcyNDcgMTQuNjY3NSA2Ny44OTE0IDE1LjgzNzggNjUuNjAwMSAxNy42OTc5VjE0Ljk3NTVINTcuODYzOFY0NC45NDc0SDY1LjkyMDRWMjUuNzc5MkM2Ny4wMjkxIDI0LjIzOTMgNjkuODI1NSAyMi4wNzEyIDczLjIyNTUgMjIuMDcxMkM3NC40MzI3IDIyLjA3MTIgNzUuNTUzOCAyMi4xNTc0IDc2LjQ2NTQgMjIuNTUxNlYxNC44NTIzQzc1LjY3NyAxNC43NDE0IDc0LjkwMDkgMTQuNjY3NSA3NC4wODc4IDE0LjY2NzVINzQuMDc1NVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMy44OTUyMyAzNS44MDkxQzUuOTI3ODUgMzcuNjY5MyA5LjA5MzgyIDM4Ljc2NTYgMTIuMTM2NiAzOC43NjU2QzE0LjMwNDcgMzguNzY1NiAxNS45Njc4IDM3LjcxODUgMTUuOTY3OCAzNi4yMjc5QzE1Ljk2NzggMzEuNzE5MiAxLjQxOTEyIDMzLjMyMDcgMS40MTkxMiAyMy42ODczQzEuNDE5MTIgMTcuOTM0MyA2Ljk4NzI4IDE0LjM2MTggMTIuOTM3MyAxNC4zNjE4QzE2Ljg0MjQgMTQuMzYxOCAyMS4xMDQ4IDE1Ljg1MjQgMjMuMDg4MSAxNy4zOTIzTDE5LjMwNjIgMjMuMjA2OEMxNy43NTQgMjIuMDk4MSAxNS43MDkxIDIxLjE2MTkgMTMuNTUzMyAyMS4xNjE5QzExLjM5NzUgMjEuMTYxOSA5LjQ2MzM5IDIyLjAyNDIgOS40NjMzOSAyMy41NzY0QzkuNDYzMzkgMjcuNDY5MiAyNC4wMTIxIDI1LjkyOTMgMjQuMDEyMSAzNi4zMDE4QzI0LjAxMjEgNDIuMDU0OCAxOC4zODIzIDQ1LjU2NTcgMTIuMDc1IDQ1LjU2NTdDNy45MjM1MiA0NS41NjU3IDMuNTI1NjYgNDQuMTQ5IDAuMDAyNDQxNDEgNDEuNTQ5N0wzLjkwNzU1IDM1Ljc5NjhMMy44OTUyMyAzNS44MDkxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik01NC40MTY4IDI5LjY4MjZDNTQuNDE2OCAyMS4zNDI2IDQ4LjUyODMgMTQuMzcwMSA0MC4yMzc3IDE0LjM3MDFDMzEuMzE4OCAxNC4zNzAxIDI1LjYyNzQgMjEuNjYyOSAyNS42Mjc0IDMwLjAwMjlDMjUuNjI3NCAzOS40MDIyIDMyLjM3ODIgNDUuNTc0IDQxLjM0NjQgNDUuNTc0QzQ1Ljk5MDcgNDUuNTc0IDUwLjc1ODEgNDMuNjY0NiA1My42Nzc3IDQwLjIwMjlMNDkuMTA3MyAzNS42MjAzQzQ3LjY3ODMgMzcuMTYwMiA0NC45NTU5IDM5LjA4MTkgNDEuNTU1OCAzOS4wODE5QzM3LjI4MTIgMzkuMDgxOSAzMy44Njg4IDM2LjE3NDYgMzMuNDUgMzEuOTg2Mkg1NC4yNTY3QzU0LjM2NzUgMzEuMzA4NyA1NC40MjkxIDMwLjQ5NTYgNTQuNDI5MSAyOS42OTQ5TDU0LjQxNjggMjkuNjgyNlpNMzMuNzk0OSAyNi4wOTc3QzM0LjE2NDUgMjMuMzc1MyAzNi44ODcgMjAuODM3NiA0MC4yMzc3IDIwLjgzNzZDNDMuNTg4NSAyMC44Mzc2IDQ1Ljk0MTQgMjMuNDI0NSA0Ni4xNzU0IDI2LjA5NzdIMzMuNzk0OVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNOTUuNjMyNiAzMy4yNTdMMTAzLjg3NCAxNC45NjM0SDExMi4yMjZMOTguNDI5IDQ0LjkzNTRIOTIuODYwOEw3OS4wNTEzIDE0Ljk2MzRIODcuNDAzNUw5NS42NDQ5IDMzLjI1N0g5NS42MzI2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMTguOTY2IDAuOTE4OTQ1QzEyMS44NzMgMC45MTg5NDUgMTI0LjIyNiAzLjE0ODY3IDEyNC4yMjYgNi4wNDM2MkMxMjQuMjI2IDguOTM4NTcgMTIxLjg3MyAxMS4xNjgzIDExOC45NjYgMTEuMTY4M0MxMTYuMDU5IDExLjE2ODMgMTEzLjcwNiA4LjkzODU3IDExMy43MDYgNi4wNDM2MkMxMTMuNjkzIDMuMTM2MzUgMTE2LjA0NiAwLjkxODk0NSAxMTguOTY2IDAuOTE4OTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyMi45OTcgMTQuOTg2OEgxMTQuOTRWNDQuOTU4OEgxMjIuOTk3VjE0Ljk4NjhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTE1Ni4yNjkgMzguODM5NkMxNTIuNzM0IDQzLjUzMzEgMTQ4LjI4NiA0NS41NjU3IDE0Mi42NDQgNDUuNTY1N0MxMzMuMzU2IDQ1LjU2NTcgMTI2LjU0MyAzOC42NTQ4IDEyNi41NDMgMjkuOTk0NkMxMjYuNTQzIDIxLjMzNDMgMTMzLjU0MSAxNC4zNjE4IDE0Mi43MDYgMTQuMzYxOEMxNDcuOTA0IDE0LjM2MTggMTUyLjU0OSAxNi43NzYzIDE1NS4zMzMgMjAuMzYxMUwxNDkuNjI5IDI1LjM2MjZDMTQ4LjAxNSAyMy4yNjg0IDE0NS42MTMgMjEuNzc3OCAxNDIuNjk0IDIxLjc3NzhDMTM4LjA0OSAyMS43Nzc4IDEzNC41ODggMjUuNDI0MiAxMzQuNTg4IDI5Ljk5NDZDMTM0LjU4OCAzNC41NjQ5IDEzNy45ODggMzguMTYyIDE0Mi44NzggMzguMTYyQzE0Ni4xNTUgMzguMTYyIDE0OC43NjcgMzYuMTc4NyAxNTAuMDYgMzQuMjA3NkwxNTYuMjY5IDM4LjgzOTZaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTE4NS41MTQgNDAuMTk0NkMxODIuNjA2IDQzLjY1NjMgMTc3LjgyNyA0NS41NjU3IDE3My4xODIgNDUuNTY1N0MxNjQuMjAyIDQ1LjU2NTcgMTU3LjQ2MyAzOS4zOTM5IDE1Ny40NjMgMjkuOTk0NkMxNTcuNDYzIDIxLjY1NDYgMTYzLjE2NyAxNC4zNjE4IDE3Mi4wNzQgMTQuMzYxOEMxODAuMzY0IDE0LjM2MTggMTg2LjI1MyAyMS4zNDY3IDE4Ni4yNTMgMjkuNjc0M0MxODYuMjUzIDMwLjQ4NzMgMTg2LjE5MSAzMS4yNzU3IDE4Ni4wNjggMzEuOTUzM0gxNjUuMjYxQzE2NS42OTIgMzYuMTQxNyAxNjkuMDkyIDM5LjA0OSAxNzMuMzY3IDM5LjA0OUMxNzYuNzc5IDM5LjA0OSAxNzkuNDkgMzcuMTM5NSAxODAuOTE5IDM1LjU4NzNMMTg1LjUxNCA0MC4xODIzVjQwLjE5NDZaTTE3OC4wMjQgMjYuMTAxOEMxNzcuNzc3IDIzLjQ0MDkgMTc1LjM2MyAyMC44NDE2IDE3Mi4wODYgMjAuODQxNkMxNjguODA5IDIwLjg0MTYgMTY2LjAxMyAyMy4zNzkzIDE2NS42NDMgMjYuMTAxOEgxNzguMDI0WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xODkuNDU0IDQ0Ljk0OThWMTQuOTc3OEgxOTcuMTkxVjE3LjM5MjNDMTk5LjQ4MiAxNS41MzIxIDIwMi4zNCAxNC4zNjE4IDIwNS42NjYgMTQuMzYxOEMyMDkuODE3IDE0LjM2MTggMjEzLjU4NyAxNi4yMjIgMjE2LjA2MyAxOS4xNzg1QzIxOC4wNDYgMjEuNTMxNCAyMTkuMTU1IDI0LjU0OTYgMjE5LjE1NSAyOS42NzQzVjQ0LjkzNzRIMjExLjA5OVYyOS4wODNDMjExLjA5OSAyNi4xMjY0IDIxMC40MjEgMjQuNTc0MiAyMDkuMyAyMy40NTMyQzIwOC4yNDEgMjIuNDA2MSAyMDYuNjM5IDIxLjc3NzggMjA0Ljc3OSAyMS43Nzc4QzIwMS4zNjcgMjEuNzc3OCAxOTguNTk1IDIzLjk0NiAxOTcuNDc0IDI1LjQ4NThWNDQuOTQ5OEgxODkuNDQySDE4OS40NTRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTIzOS44OTEgMTQuMzcwNUMyMzAuMjcgMTQuMzA4OSAyMjIuMzI0IDIyLjEzMTQgMjIyLjIzOCAzMS43NDAyQzIyMi4xODggMzYuODI3OSAyMjQuMzIgNDEuMzk4MiAyMjcuNzU3IDQ0LjYzODFDMjI5LjAwMSA0NS44MDg0IDIzMC45MzUgNDUuOTMxNiAyMzIuMjkgNDQuODg0NUMyMzQuMjg2IDQzLjM0NDYgMjM2Ljg0OCA0Mi40MDg0IDIzOS44MDQgNDIuNDA4NEMyNDIuNzYxIDQyLjQwODQgMjQ1LjMyMyA0My4zMzIzIDI0Ny4zMTkgNDQuODg0NUMyNDguNjg2IDQ1Ljk0MzkgMjUwLjYwOCA0NS44MDg0IDI1MS44NjUgNDQuNjEzNUMyNTUuMjQgNDEuNDIyOSAyNTcuMzQ3IDM2LjkwMTggMjU3LjM0NyAzMS44ODhDMjU3LjM0NyAyMi4yNTQ2IDI0OS41NDkgMTQuNDMyMSAyMzkuOTAzIDE0LjM3MDVIMjM5Ljg5MVpNMjM5Ljc4IDQwLjYzNDVDMjM0LjU2OSA0MC42MzQ1IDIzMC45OTYgMzYuNzQxNyAyMzAuOTk2IDMxLjkwMDNDMjMwLjk5NiAyNy4wNTkgMjM0LjU1NyAyMy4xMTY5IDIzOS43OCAyMy4xMTY5QzI0NS4wMDMgMjMuMTE2OSAyNDguNTYzIDI3LjA4MzYgMjQ4LjU2MyAzMS45MDAzQzI0OC41NjMgMzYuNzE3IDI0NS4wMDMgNDAuNjM0NSAyMzkuNzggNDAuNjM0NVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjczLjI3MyA0NC45NTE1SDI2Ny4yNzNMMjU1LjMzNiAxNC45Nzk1SDI2My4zODFMMjY5LjkyMiAzMi4xMTUxTDI3Ni4zNTMgMTQuOTc5NUgyODMuMDc5TDI4OS40MzUgMzIuMTE1MUwyOTYuMDUxIDE0Ljk3OTVIMzA0LjA5NUwyOTIuMTU4IDQ0Ljk1MTVIMjg2LjE1OEwyNzkuNzI4IDI3Ljg4OTdMMjczLjI5NyA0NC45NTE1SDI3My4yNzNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAuMTA5NyAxMDIuMzlDMTEuNzQ3MiAxMDIuMzkgMi4zNTEwNyA5Ni41NjQ2IDIuMzUxMDcgODMuNTA0VjU0LjU2NEgxOC41MTI0VjgxLjQzNjlDMTguNTEyNCA4Ni4xMzQ5IDIwLjg2MTQgODkuMTQxNyAyNC44MDc4IDg5LjIzNTdDMjkuNTA1OSA4OS4yMzU3IDMyLjQxODcgODUuOTQ3IDMyLjQxODcgNzguMDU0M1Y1NC41NjRINDguNThWOTAuNzM5QzQ4LjU4IDk0LjQwMzUgNDguODYxOSA5OS4xMDE2IDQ5LjMzMTcgMTAxLjE2OUgzNC4xMUwzMy4wNzY0IDk1LjgxMjlDMzEuNTczIDk5LjEwMTYgMjYuMzExMiAxMDIuMzkgMjAuMTA5NyAxMDIuMzlaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNTQuODE0IDEwMS4xNjlWNTQuNDcwM0g3MC45NzUzVjYxLjYxMTRDNzIuNjY2NiA1OC40MTY3IDc4LjQ5MjIgNTMuMzQyOCA4Ni40Nzg5IDUzLjM0MjhDOTUuOTY5IDUzLjM0MjggMTAxLjQxOSA1OS45MjAxIDEwMS40MTkgNjkuNzg2VjEwMS4xNjlIODUuMzUxNFY3NC43NjU5Qzg1LjM1MTQgNjkuMzE2MiA4NC4wMzU5IDY2LjIxNTUgNzkuMzM3OCA2Ni4yMTU1Qzc0LjI2MzkgNjYuMjE1NSA3MC45NzUzIDcwLjcyNTYgNzAuOTc1MyA3Ni43MzkxVjEwMS4xNjlINTQuODE0WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwNy42NCA1NC40NzA3SDEyMy41MlYxMDEuMTY5SDEwNy42NFY1NC40NzA3WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE0NS4zODUgMTAxLjE2OUwxMjcuNzIgNTQuNTY0SDE0NC4yNTdMMTU0LjQwNSA4Ny42MzgzTDE2My41MTkgNTQuNTY0SDE3OS44NjlMMTYzLjUxOSAxMDEuMTY5SDE0NS4zODVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjA1LjgwMSAxMDIuNjcyQzE5MC4zOTIgMTAyLjY3MiAxNzkuMzA0IDkyLjE0ODYgMTc5LjMwNCA3Ny4yMDg4QzE3OS4zMDQgNjIuMjY5IDE5MC4wMTYgNTIuOTY2OCAyMDMuOTIyIDUyLjk2NjhDMjE2LjcwMSA1Mi45NjY4IDIyNy4wMzYgNjIuMTc1IDIyNy4wMzYgNzUuNzk5NEMyMjcuMDM2IDc3LjY3ODYgMjI3LjAzNiA4MC4wMjc2IDIyNi43NTUgODIuMDk0OEgxOTQuMjQ0QzE5NS42NTMgODcuMjYyNiAxOTkuNiA5MC42NDUzIDIwNC44NjIgOTAuNjQ1M0MyMDkuMDkgOTAuNjQ1MyAyMTIuOTQyIDg4LjIwMjMgMjE0LjE2NCA4Ni41MTFMMjI0LjAzIDk0LjQ5NzdDMjIxLjMwNSA5OC4yNTYxIDIxNC44MjIgMTAyLjY3MiAyMDUuODAxIDEwMi42NzJaTTE5NC4xNSA3Mi40MTY4SDIwMy43ODFIMjEzLjQxMkMyMTIuNzU0IDY4LjE4ODUgMjA5LjU2IDY0LjA1NDIgMjAzLjgyOCA2NC4wNTQyQzE5OC4zNzggNjQuMDU0MiAxOTUuMzcyIDY3LjYyNDggMTk0LjE1IDcyLjQxNjhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjMxLjc3NSAxMDEuMTY5VjU0LjU2MzhIMjQ3LjY1NFY2Mi42NDQ1QzI0OS44MTUgNTguMTM0NCAyNTUuMTcxIDUzLjUzMDMgMjYyLjUgNTMuNTMwM1Y2OS4wMzM5QzI1NC41MTQgNjcuODEyNCAyNDcuNjU0IDcxLjY2NDggMjQ3LjY1NCA4MC41OTExVjEwMS4xNjlIMjMxLjc3NVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yODkuMzk4IDEwMi40ODVDMjc4LjEyMyAxMDIuNDg1IDI2Ny41OTkgOTYuOTQxNSAyNjQuODc1IDkxLjg2NzZMMjc0LjE3NyA4My40MTExQzI3Ni4xNSA4Ny4yNjM1IDI4Mi4yNTcgOTEuODY3NiAyODcuODk1IDkxLjg2NzZDMjkyLjQwNSA5MS44Njc2IDI5NC42NiA4OS44MDA0IDI5NC42NiA4Ny43MzMzQzI5NC42NiA4NS40NzgyIDI5My4wNjMgODQuMTYyOCAyODcuODAxIDgzLjIyMzFMMjg1LjE3IDgyLjc1MzNDMjc2LjI0NCA4MS4xNTYgMjY3LjAzNiA3Ny4wMjE3IDI2Ny4wMzYgNjguMDAxNEMyNjcuMDM2IDU4LjQxNzQgMjc3LjM3MSA1My4yNDk1IDI4Ny45ODkgNTMuMjQ5NUMyOTkuNzM0IDUzLjI0OTUgMzA4LjM3OSA1OS42Mzg5IDMwOS45NzYgNjEuNjEyMUwzMDEuMjM4IDcwLjA2ODZDMzAwLjM5MiA2OC42NTkxIDI5NC4xOSA2My43NzMyIDI4OC4zNjUgNjMuNzczMkMyODQuNyA2My43NzMyIDI4Mi41MzkgNjUuNDY0NSAyODIuNTM5IDY3LjM0MzdDMjgyLjUzOSA3MC4wNjg2IDI4NS43MzQgNzEuNDc4IDI5MC44MDggNzIuNTExNkwyOTkuMDc2IDc0LjIwMjlDMzAzLjQ5MyA3NS4xNDI1IDMxMC4zNTIgNzguNDMxMSAzMTAuMzUyIDg2LjEzNTlDMzEwLjM1MiA5Ny45NzUgMjk5LjQ1MiAxMDIuNDg1IDI4OS4zOTggMTAyLjQ4NVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0zMTUuMzI4IDU0LjQ3MDdIMzMxLjIwN1YxMDEuMTY5SDMxNS4zMjhWNTQuNDcwN1oiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0zNjIuNzUyIDEwMC43OTNDMTM2MS4wNjEgMTAxLjU0NCAzNTguMDU0IDEwMi4zOSAzNTMuNTQ0IDEwMi4zOUMzNDEuNjExIDEwMi4zOSAzMzcuMTAxIDk0LjMwOTIgMzM3LjEwMSA4NS4wMDcxVjQ0LjUwOThMMzUyLjY5OSAzNi44OTg5VjU0LjU2MzZIMzYyLjM3N1Y2Ni40OTY3SDM1Mi42OTlWODIuMzc2MkMzNTIuNjk5IDg1LjM4MjkgMzUzLjU0NCA4OC42NzE2IDM1OC4wNTQgODguNjcxNkMzNjAuNDAzIDg4LjY3MTYgMzYxLjcxOSA4OC4yMDE4IDM2Mi43NTIgODcuNDUwMVYxMDAuNzkzWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM4MC4wMjYgMTE3LjcwNkMzNzYuMjY4IDExNy43MDYgMzczLjA3MyAxMTcuMjM2IDM3MS4zODIgMTE2LjQ4NFYxMDMuMzNDMzcyLjAzOSAxMDMuOCAzNzMuMjYxIDEwNC42NDUgMzc2LjU1IDEwNC42NDVDMzgxLjUzIDEwNC42NDUgMzgzLjc4NSAxMDMuMjM2IDM4NS4wMDYgMTAwLjYwNUwzNjUuNTU2IDU0LjU2NEgzODIuMTg3TDM5Mi4wNTMgODMuNzg1OUw0MDEuNzMxIDU0LjU2NEg0MTguMzYyTDM5Ny4zMTUgMTA3Ljg0QzM5NC45NjYgMTEzLjc2IDM4OC45NTIgMTE3LjcwNiAzODAuMDI2IDExNy43MDZaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMzIzLjMxNSA0OC40NzYxQzMxNy45NTkgNDguNDc2MSAzMTMuODI1IDQ0LjI0NzggMzEzLjgyNSAzOC45ODZDMzEzLjgyNSAzMy44MTgxIDMxNy45NTkgMjkuNTg5OCAzMjMuMzE1IDI5LjU4OThDMzI4LjM4OSAyOS41ODk4IDMzMi42MTcgMzMuODE4MSAzMzIuNjE3IDM4Ljk4NkMzMzIuNjE3IDQ0LjI0NzggMzI4LjM4OSA0OC40NzYxIDMyMy4zMTUgNDguNDc2MVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" alt="ServiceNow University">
+    <div class="divider"></div>
+    <span class="topbar-title">Dual Certified Rankings</span>
+  </div>
+  <span class="topbar-right">HackNow India &nbsp;&middot;&nbsp; 2026</span>
+</header>
+
+<section class="hero">
+  <div class="hero-label">ServiceNow University &mdash; India Program</div>
+  <h1 class="hero-title">Colleges with <span>Dual Certified</span> Students</h1>
+  <p class="hero-sub">Institutions ranked by number of students holding both CSA and CAD certifications.</p>
+  <div class="kpi-strip">
+    <div class="kpi hi"><div class="kpi-label">Total CSA</div><div class="kpi-value">2,314</div><div class="kpi-sub">System Administrator</div></div>
+    <div class="kpi hi"><div class="kpi-label">Total CAD</div><div class="kpi-value">502</div><div class="kpi-sub">App Developer</div></div>
+    <div class="kpi hi"><div class="kpi-label">Dual Certified</div><div class="kpi-value">448</div><div class="kpi-sub">Both CSA &amp; CAD</div></div>
+    <div class="kpi am"><div class="kpi-label">Overall Conv.</div><div class="kpi-value">21.7%</div><div class="kpi-sub">CAD &divide; CSA</div></div>
+  </div>
+</section>
+
+<div class="body">
+  <div class="section-title">20 Institutions &mdash; Ranked by Dual Certified</div>
+  <div id="dual-list"></div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--csa-c)"></div>CSA — System Administrator</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--cad-c)"></div>CAD — App Developer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--dual-c)"></div>Dual Certified (Both)</div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"college": "CMR Group", "csa": 241, "cad": 186, "dual": 182, "conv": 77.2}, {"college": "Mohan Babu University", "csa": 116, "cad": 58, "dual": 57, "conv": 50.0}, {"college": "SRM University", "csa": 69, "cad": 63, "dual": 46, "conv": 91.3}, {"college": "Sathyabama University", "csa": 54, "cad": 52, "dual": 41, "conv": 96.3}, {"college": "Symbiosis University", "csa": 148, "cad": 41, "dual": 40, "conv": 27.7}, {"college": "Chitkara University", "csa": 71, "cad": 27, "dual": 24, "conv": 38.0}, {"college": "Sharda University", "csa": 44, "cad": 17, "dual": 12, "conv": 38.6}, {"college": "GPCET and RECW", "csa": 88, "cad": 12, "dual": 10, "conv": 13.6}, {"college": "Bennett University", "csa": 53, "cad": 10, "dual": 7, "conv": 18.9}, {"college": "BVC Group", "csa": 75, "cad": 6, "dual": 6, "conv": 8.0}, {"college": "Dayananda Sagar University", "csa": 59, "cad": 6, "dual": 4, "conv": 10.2}, {"college": "Ballari Institute of Technology and Management", "csa": 4, "cad": 4, "dual": 4, "conv": 100.0}, {"college": "JECRC University", "csa": 32, "cad": 5, "dual": 4, "conv": 15.6}, {"college": "Karpagam University", "csa": 17, "cad": 3, "dual": 3, "conv": 17.6}, {"college": "RMK College of Engineering College and Technology", "csa": 101, "cad": 3, "dual": 2, "conv": 3.0}, {"college": "Karpagam College of Engineering", "csa": 56, "cad": 2, "dual": 2, "conv": 3.6}, {"college": "KL University", "csa": 87, "cad": 2, "dual": 1, "conv": 2.3}, {"college": "Vignan Bharati Institute of Technology", "csa": 44, "cad": 1, "dual": 1, "conv": 2.3}, {"college": "Marri Laxman Reddy Institute of Technology", "csa": 101, "cad": 1, "dual": 1, "conv": 1.0}, {"college": "IEM and UEM", "csa": 7, "cad": 1, "dual": 1, "conv": 14.3}];
+const medals = ['🥇','🥈','🥉'];
+const maxDual = Math.max(...DATA.map(r=>r.dual));
+const maxCSA  = Math.max(...DATA.map(r=>r.csa));
+const maxCAD  = Math.max(...DATA.map(r=>r.cad));
+
+document.getElementById('dual-list').innerHTML = DATA.map((r,i) => `
+  <div class="dual-card">
+    <div class="dual-rank">${i<3 ? medals[i] : '<span style="font-size:13px;font-family:var(--mono);color:var(--muted)">#'+(i+1)+'</span>'}</div>
+    <div>
+      <div class="dual-name">${r.college}</div>
+      <div class="dual-bars">
+        <div class="dual-bar-row">
+          <span class="dual-bar-lbl" style="color:var(--csa-c)">CSA</span>
+          <div class="bar-bg"><div class="bar-fill fill-csa" data-w="${r.csa/maxCSA*100}"></div></div>
+          <span class="bar-val">${r.csa}</span>
+        </div>
+        <div class="dual-bar-row">
+          <span class="dual-bar-lbl" style="color:var(--cad-c)">CAD</span>
+          <div class="bar-bg"><div class="bar-fill fill-cad" data-w="${r.cad/maxCAD*100}"></div></div>
+          <span class="bar-val">${r.cad}</span>
+        </div>
+        <div class="dual-bar-row">
+          <span class="dual-bar-lbl" style="color:var(--dual-c)">Both</span>
+          <div class="bar-bg"><div class="bar-fill fill-dual" data-w="${r.dual/maxDual*100}"></div></div>
+          <span class="bar-val">${r.dual}</span>
+        </div>
+      </div>
+    </div>
+    <div class="dual-right">
+      <div class="dual-conv">${r.conv}%</div>
+      <div class="dual-conv-lbl">Conversion</div>
+      <div class="dual-count">${r.dual} dual</div>
+    </div>
+  </div>`).join('');
+
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+}, 60);
+</script>
+</body>
+</html>
